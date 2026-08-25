@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Niveles o Estratos de Diseño — Sistemas Operativos</title>
+  <meta name="description" content="Explicación visual e interactiva de los niveles o estratos de diseño de un sistema operativo: usuario, servicios, kernel, controladores y hardware.">
+
+  <!-- Tipografías: Space Grotesk (display), IBM Plex Sans (texto), IBM Plex Mono (etiquetas técnicas) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome (solo iconos, vía CDN, sin instalación) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <style>
+/* =========================================================
+   NIVELES O ESTRATOS DE DISEÑO — HOJA DE ESTILOS
+   Concepto visual: "corte transversal" tipo muestra de núcleo
+   geológico, aplicado a las capas de un sistema operativo.
+   ========================================================= */
+
+/* ---------- 1. TOKENS DE DISEÑO ---------- */
+:root {
+  /* Color: base oscura tipo "sala de servidores" + acentos
+     fríos (software) y cálidos (hardware/cobre) */
+  --bg-void:      #0B0E14;
+  --bg-panel:     #131820;
+  --bg-panel-2:   #171D27;
+  --line-hair:    #232B36;
+  --text-primary: #E6EDF3;
+  --text-muted:   #8B96A5;
+
+  --accent-signal:   #4FD1C5; /* cian señal — software */
+  --accent-signal-2: #7CE7DC;
+  --accent-copper:   #E2A76F; /* cobre — hardware */
+  --accent-copper-2: #C97C3D;
+
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 8px;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --maxw: 1080px;
+}
+
+/* ---------- 2. RESET BÁSICO ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { max-width: 100%; display: block; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.6em;
+}
+
+p { margin: 0 0 1em; color: var(--text-muted); }
+
+a { color: inherit; }
+
+ul { padding: 0; margin: 0; list-style: none; }
+
+/* Respeta preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- 3. BARRA DE PROGRESO ---------- */
+.progress-rail {
+  position: fixed; top: 0; left: 0; width: 100%; height: 3px;
+  background: transparent; z-index: 200;
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--accent-signal), var(--accent-copper));
+  transition: width 0.1s linear;
+}
+
+/* ---------- 5. HERO ---------- */
+.hero {
+  max-width: var(--maxw); margin: 0 auto; padding: 52px 24px 40px;
+  position: relative;
+}
+.hero-grid {
+  display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
+}
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em;
+  color: var(--accent-copper); margin-bottom: 14px; text-transform: uppercase;
+}
+.hero h1 { font-size: clamp(2.2rem, 4.5vw, 3.4rem); }
+.highlight { color: var(--accent-signal); }
+.hero-sub { font-size: 1.08rem; max-width: 46ch; }
+
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent-signal); color: #05201D;
+  font-weight: 600; text-decoration: none;
+  padding: 13px 22px; border-radius: 999px; font-size: 0.95rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(79, 209, 197, 0.25); }
+
+.hero-visual { display: flex; justify-content: center; }
+.core-sample { width: 100%; max-width: 300px; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.45)); }
+
+.scroll-hint {
+  display: flex; justify-content: center; margin-top: 50px;
+}
+.scroll-hint span {
+  width: 1px; height: 40px; background: linear-gradient(var(--accent-signal), transparent);
+  display: block; animation: pulse-down 1.8s ease-in-out infinite;
+}
+@keyframes pulse-down {
+  0%, 100% { opacity: 0.2; } 50% { opacity: 1; }
+}
+
+/* ---------- 6. SECCIONES GENERALES ---------- */
+.section { padding: 88px 24px; }
+.section--dark { background: var(--bg-panel); border-top: 1px solid var(--line-hair); border-bottom: 1px solid var(--line-hair); }
+.section-inner { max-width: var(--maxw); margin: 0 auto; }
+
+.tag-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em;
+  color: var(--accent-signal); text-transform: uppercase;
+  border: 1px solid var(--line-hair); padding: 6px 12px; border-radius: 999px;
+  margin-bottom: 18px;
+}
+.section h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.section-lead { max-width: 62ch; font-size: 1.02rem; }
+
+/* Reveal al hacer scroll */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* ---------- 7. TARJETA DE CONCEPTO ---------- */
+.concept-card {
+  display: flex; align-items: flex-start; gap: 22px;
+  background: var(--bg-panel); border: 1px solid var(--line-hair);
+  border-radius: var(--radius-lg); padding: 28px;
+}
+.concept-icon {
+  flex: none; width: 56px; height: 56px; border-radius: var(--radius-md);
+  background: rgba(79, 209, 197, 0.12); color: var(--accent-signal);
+  display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+}
+.concept-card p { margin: 0; color: var(--text-primary); }
+
+/* ---------- 8. ESTRATOS INTERACTIVOS (elemento principal) ---------- */
+.strata {
+  display: flex; flex-direction: column; gap: 6px; margin-top: 32px;
+}
+.stratum {
+  --hue-mix: calc(var(--depth) / 5);
+  display: flex; align-items: center; gap: 16px;
+  width: 100%; text-align: left; cursor: pointer;
+  border: 1px solid var(--line-hair);
+  background: color-mix(in srgb, var(--accent-signal) calc((5 - var(--depth)) * 8%), var(--bg-panel-2));
+  color: var(--text-primary);
+  font-family: var(--font-body); font-size: 1rem;
+  padding: 18px 22px; border-radius: var(--radius-sm);
+  transition: transform 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+}
+.stratum:hover, .stratum:focus-visible { transform: translateX(6px); border-color: var(--accent-signal); filter: brightness(1.08); }
+.stratum.is-active { border-color: var(--accent-signal); box-shadow: inset 0 0 0 1px var(--accent-signal); }
+.stratum--hw { background: color-mix(in srgb, var(--accent-copper) 55%, var(--bg-panel-2)); }
+.stratum--hw:hover, .stratum--hw.is-active { border-color: var(--accent-copper); }
+
+.stratum-index { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); width: 26px; }
+.stratum-name { font-weight: 500; flex: 1; }
+.stratum-arrow { color: var(--text-muted); transition: transform 0.2s ease; }
+.stratum.is-active .stratum-arrow { transform: rotate(180deg); color: var(--accent-signal); }
+
+.layer-panel {
+  margin-top: 22px; background: #090C11; border: 1px solid var(--line-hair);
+  border-radius: var(--radius-md); padding: 22px 24px; font-family: var(--font-mono);
+}
+.layer-panel-head {
+  display: flex; align-items: center; gap: 10px; color: var(--accent-signal);
+  font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 0.03em;
+}
+.layer-panel p { color: var(--text-primary); margin: 0; font-family: var(--font-body); font-size: 0.98rem; }
+
+/* ---------- 9. DIAGRAMAS DE FLUJO ---------- */
+.flow {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: 14px; margin: 36px 0 18px; padding: 28px;
+  background: var(--bg-panel); border: 1px solid var(--line-hair); border-radius: var(--radius-lg);
+}
+.flow-node {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-size: 0.85rem; color: var(--text-muted); min-width: 84px;
+}
+.flow-node i { font-size: 1.3rem; color: var(--text-primary); }
+.flow-node--accent i { color: var(--accent-signal); }
+.flow-arrow { color: var(--line-hair); font-size: 1.1rem; }
+.flow-caption { max-width: 68ch; font-size: 0.95rem; }
+
+/* ---------- 10. TARJETAS DE VENTAJAS ---------- */
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px; margin-top: 30px;
+}
+.mini-card {
+  background: var(--bg-panel-2); border: 1px solid var(--line-hair);
+  border-radius: var(--radius-md); padding: 22px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.mini-card:hover { transform: translateY(-4px); border-color: var(--accent-signal); }
+.mini-card i { font-size: 1.4rem; color: var(--accent-signal); margin-bottom: 12px; display: block; }
+.mini-card h3 { font-size: 1.02rem; margin-bottom: 6px; }
+.mini-card p { font-size: 0.9rem; margin: 0; }
+
+/* ---------- 11. CONCLUSIÓN ---------- */
+.section--conclusion { background: linear-gradient(180deg, var(--bg-void), #0F1420); }
+.conclusion-text { max-width: 68ch; font-size: 1.05rem; color: var(--text-primary); }
+
+/* ---------- 12. FUENTES ---------- */
+.section--sources { padding-bottom: 60px; }
+.sources-list li {
+  font-size: 0.92rem; color: var(--text-muted);
+  padding: 12px 0; border-bottom: 1px solid var(--line-hair);
+}
+.sources-list li:last-child { border-bottom: none; }
+
+/* ---------- 13. FOOTER ---------- */
+.site-footer {
+  text-align: center; padding: 28px 24px; font-size: 0.82rem;
+  color: var(--text-muted); border-top: 1px solid var(--line-hair);
+}
+
+/* ---------- 14. RESPONSIVE ---------- */
+@media (max-width: 860px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-visual { order: -1; margin-bottom: 12px; }
+  .core-sample { max-width: 220px; }
+}
+
+@media (max-width: 600px) {
+  .section { padding: 64px 20px; }
+  .flow { flex-direction: column; }
+  .flow-arrow { transform: rotate(90deg); }
+}
+
+/* ---------- 15. ILUSTRACIÓN DE CONCEPTO (cajas anidadas) ---------- */
+.concept-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center;
+}
+.concept-diagram { display: flex; justify-content: center; }
+.nested-boxes { width: 100%; max-width: 260px; }
+.nested-boxes rect { transition: filter 0.3s ease; }
+.nested-boxes .nb-group:hover rect { filter: brightness(1.25); }
+
+/* ---------- 16. DIAGRAMA LATERAL SINCRONIZADO CON LOS ESTRATOS ---------- */
+.niveles-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 44px; align-items: start; margin-top: 32px; }
+.niveles-diagram { position: sticky; top: 24px; display: flex; justify-content: center; }
+.layer-map { width: 100%; max-width: 300px; }
+.layer-map rect.lm-layer {
+  stroke: var(--line-hair); stroke-width: 2; transition: stroke 0.25s ease, filter 0.25s ease;
+}
+.layer-map rect.lm-layer.lm-active { stroke: var(--accent-signal); stroke-width: 3; filter: brightness(1.15); }
+.layer-map text { font-family: var(--font-mono); font-size: 11px; fill: #0B0E14; }
+
+.mode-badge {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
+  font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-hair);
+  color: var(--text-muted); transition: color 0.25s ease, border-color 0.25s ease;
+}
+.mode-badge.mode-kernel { color: var(--accent-copper); border-color: var(--accent-copper); }
+.mode-badge.mode-user { color: var(--accent-signal); border-color: var(--accent-signal); }
+.mode-badge i { font-size: 0.85rem; }
+
+/* ---------- 17. SIMULACIÓN DE FLUJO (pulso animado) ---------- */
+.sim-btn {
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 4px;
+  background: transparent; color: var(--accent-signal); border: 1px solid var(--accent-signal);
+  font-family: var(--font-mono); font-size: 0.85rem; padding: 10px 18px;
+  border-radius: 999px; cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
+}
+.sim-btn:hover:not(:disabled) { background: var(--accent-signal); color: #05201D; }
+.sim-btn:disabled { opacity: 0.5; cursor: default; }
+
+.flow-node { transition: transform 0.3s ease, color 0.3s ease; }
+.flow-node.pulse-active { transform: scale(1.14); }
+.flow-node.pulse-active i { color: var(--accent-signal); text-shadow: 0 0 16px rgba(79,209,197,0.65); }
+.flow-node.pulse-active span { color: var(--text-primary); }
+.flow-arrow.pulse-active { color: var(--accent-signal); }
+
+.flow-status {
+  min-height: 1.4em; text-align: center; font-family: var(--font-mono);
+  font-size: 0.88rem; color: var(--accent-signal); margin: 4px 0 20px;
+}
+
+/* ---------- 18. TARJETAS DE VENTAJAS CON VOLTEO ---------- */
+.mini-card { perspective: 1000px; background: transparent; border: none; padding: 0; cursor: pointer; }
+.mini-card .card-inner {
+  position: relative; width: 100%; min-height: 168px;
+  transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.mini-card.is-flipped .card-inner { transform: rotateY(180deg); }
+.card-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  background: var(--bg-panel-2); border: 1px solid var(--line-hair);
+  border-radius: var(--radius-md); padding: 22px;
+  transition: border-color 0.25s ease;
+}
+.mini-card:hover .card-face { border-color: var(--accent-signal); }
+.card-face.card-back {
+  transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: center;
+  background: var(--bg-panel);
+}
+.card-face i { font-size: 1.4rem; color: var(--accent-signal); margin-bottom: 12px; display: block; }
+.card-face h3 { font-size: 1.02rem; margin-bottom: 6px; }
+.card-face p { font-size: 0.88rem; margin: 0; }
+.flip-hint { font-size: 0.72rem; color: var(--text-muted); opacity: 0.7; margin-top: 10px; }
+
+@media (max-width: 860px) {
+  .concept-grid, .niveles-grid { grid-template-columns: 1fr; }
+  .niveles-diagram { position: static; order: -1; margin-bottom: 8px; }
+}
+
+/* Accesibilidad: foco visible consistente */
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent-signal); outline-offset: 3px;
+}
+  </style>
+</head>
+<body>
+
+  <!-- ============ BARRA DE PROGRESO DE LECTURA ============ -->
+  <div class="progress-rail" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+
+  <main>
+    <!-- ============ 1. HERO ============ -->
+    <section class="hero" id="inicio">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">SISTEMAS OPERATIVOS — ARQUITECTURA DE SOFTWARE</p>
+          <h1>Niveles o <span class="highlight">Estratos</span> de Diseño</h1>
+          <p class="hero-sub">Todo sistema operativo se construye como un corte geológico de software: capas superpuestas que separan lo que el usuario ve de lo que el hardware realmente ejecuta.</p>
+          <a href="#concepto" class="cta-btn">
+            <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Explorar los estratos
+          </a>
+        </div>
+
+        <!-- Ilustración: corte transversal tipo "muestra de núcleo" (core sample) representando las capas -->
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 360 420" class="core-sample" role="img" aria-label="Ilustración de un corte transversal con las capas de un sistema operativo">
+            <defs>
+              <linearGradient id="gradApp" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9FE8E0"/>
+                <stop offset="100%" stop-color="#4FD1C5"/>
+              </linearGradient>
+              <linearGradient id="gradHw" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F0BE87"/>
+                <stop offset="100%" stop-color="#C97C3D"/>
+              </linearGradient>
+            </defs>
+            <!-- tubo del núcleo -->
+            <rect x="60" y="10" width="240" height="380" rx="18" fill="#131820" stroke="#232B36" stroke-width="2"/>
+            <!-- estratos -->
+            <rect x="60" y="10"  width="240" height="60" rx="18" fill="url(#gradApp)"/>
+            <rect x="60" y="70"  width="240" height="58" fill="#3FB7C7" opacity="0.85"/>
+            <rect x="60" y="128" width="240" height="58" fill="#3894B0" opacity="0.85"/>
+            <rect x="60" y="186" width="240" height="58" fill="#2E6F8E" opacity="0.9"/>
+            <rect x="60" y="244" width="240" height="70" fill="#6B4B3A"/>
+            <rect x="60" y="314" width="240" height="76" rx="18" fill="url(#gradHw)"/>
+            <!-- líneas de bus verticales -->
+            <line x1="110" y1="10" x2="110" y2="390" stroke="#0B0E14" stroke-width="3" stroke-dasharray="4 5" opacity="0.5"/>
+            <line x1="250" y1="10" x2="250" y2="390" stroke="#0B0E14" stroke-width="3" stroke-dasharray="4 5" opacity="0.5"/>
+            <!-- marcas tipo regla -->
+            <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#0B0E14" opacity="0.75">
+              <text x="72" y="45">APP</text>
+              <text x="72" y="103">UI</text>
+              <text x="72" y="161">SVC</text>
+              <text x="72" y="219">KRNL</text>
+              <text x="70" y="283" fill="#E9DFD6">DRV</text>
+              <text x="70" y="356" fill="#0B0E14">HW</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span></span></div>
+    </section>
+
+    <!-- ============ 2. QUÉ SON ============ -->
+    <section class="section" id="concepto">
+      <div class="section-inner reveal">
+        <span class="tag-label"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Concepto</span>
+        <h2>¿Qué son los niveles o estratos de diseño?</h2>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <div class="concept-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></div>
+            <p>Son la forma en que un sistema operativo organiza su software en <strong>capas ordenadas</strong>, donde cada una ofrece servicios a la capa superior y depende únicamente de la capa inmediata inferior. Así, cada nivel puede diseñarse, probarse y modificarse casi de forma independiente.</p>
+          </div>
+
+          <!-- Ilustración: abstracción como cajas anidadas, cada una "envuelve" a la siguiente -->
+          <div class="concept-diagram" aria-hidden="true">
+            <svg viewBox="0 0 260 220" class="nested-boxes" role="img" aria-label="Diagrama de cajas anidadas que representan la abstracción entre niveles">
+              <g class="nb-group">
+                <rect x="10" y="10" width="240" height="200" rx="16" fill="none" stroke="#3FB7C7" stroke-width="2" opacity="0.55"/>
+                <text x="24" y="30" font-family="IBM Plex Mono, monospace" font-size="11" fill="#7CE7DC">Aplicación</text>
+              </g>
+              <g class="nb-group">
+                <rect x="34" y="46" width="192" height="150" rx="14" fill="none" stroke="#4FD1C5" stroke-width="2" opacity="0.7"/>
+                <text x="48" y="66" font-family="IBM Plex Mono, monospace" font-size="11" fill="#4FD1C5">Servicios del SO</text>
+              </g>
+              <g class="nb-group">
+                <rect x="58" y="82" width="144" height="100" rx="12" fill="none" stroke="#E2A76F" stroke-width="2" opacity="0.85"/>
+                <text x="72" y="102" font-family="IBM Plex Mono, monospace" font-size="11" fill="#E2A76F">Kernel</text>
+              </g>
+              <g class="nb-group">
+                <rect x="86" y="118" width="88" height="50" rx="10" fill="#C97C3D" opacity="0.9"/>
+                <text x="102" y="147" font-family="IBM Plex Mono, monospace" font-size="11" fill="#0B0E14">Hardware</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. LOS NIVELES (visual principal) ============ -->
+    <section class="section section--dark" id="niveles">
+      <div class="section-inner reveal">
+        <span class="tag-label"><i class="fa-solid fa-microchip" aria-hidden="true"></i> Arquitectura</span>
+        <h2>Los niveles de un sistema operativo</h2>
+        <p class="section-lead">Toca una capa para conocer su función. El diagrama de la derecha se resalta en tiempo real, y el corte va de lo más cercano al usuario hasta el hardware físico.</p>
+
+        <div class="niveles-grid">
+          <div>
+            <div class="strata" id="strata">
+              <button class="stratum" data-layer="0" style="--depth:0">
+                <span class="stratum-index">01</span>
+                <span class="stratum-name">Usuario / Aplicaciones</span>
+                <i class="fa-solid fa-chevron-down stratum-arrow" aria-hidden="true"></i>
+              </button>
+              <button class="stratum" data-layer="1" style="--depth:1">
+                <span class="stratum-index">02</span>
+                <span class="stratum-name">Interfaz del sistema</span>
+                <i class="fa-solid fa-chevron-down stratum-arrow" aria-hidden="true"></i>
+              </button>
+              <button class="stratum" data-layer="2" style="--depth:2">
+                <span class="stratum-index">03</span>
+                <span class="stratum-name">Servicios del sistema operativo</span>
+                <i class="fa-solid fa-chevron-down stratum-arrow" aria-hidden="true"></i>
+              </button>
+              <button class="stratum" data-layer="3" style="--depth:3">
+                <span class="stratum-index">04</span>
+                <span class="stratum-name">Kernel</span>
+                <i class="fa-solid fa-chevron-down stratum-arrow" aria-hidden="true"></i>
+              </button>
+              <button class="stratum" data-layer="4" style="--depth:4">
+                <span class="stratum-index">05</span>
+                <span class="stratum-name">Controladores de dispositivos</span>
+                <i class="fa-solid fa-chevron-down stratum-arrow" aria-hidden="true"></i>
+              </button>
+              <button class="stratum stratum--hw" data-layer="5" style="--depth:5">
+                <span class="stratum-index">06</span>
+                <span class="stratum-name">Hardware</span>
+                <i class="fa-solid fa-chevron-down stratum-arrow" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Panel de detalle tipo terminal -->
+            <div class="layer-panel" id="layerPanel" aria-live="polite">
+              <div class="layer-panel-head">
+                <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+                <span id="layerPanelTitle">Selecciona un nivel</span>
+              </div>
+              <p id="layerPanelText">Da clic sobre cualquier estrato para leer una breve descripción de su función dentro del sistema operativo.</p>
+              <span class="mode-badge" id="modeBadge"><i class="fa-solid fa-lock" aria-hidden="true"></i> Modo: —</span>
+            </div>
+          </div>
+
+          <!-- Diagrama lateral: mismo mapa de capas, se resalta según el estrato seleccionado -->
+          <div class="niveles-diagram" aria-hidden="true">
+            <svg viewBox="0 0 260 340" class="layer-map" role="img" aria-label="Diagrama de capas del sistema operativo que se resalta según la capa seleccionada">
+              <rect class="lm-layer" data-layer="0" x="10" y="10"  width="240" height="48" rx="10" fill="#7CE7DC"/>
+              <rect class="lm-layer" data-layer="1" x="10" y="62"  width="240" height="46" fill="#3FB7C7"/>
+              <rect class="lm-layer" data-layer="2" x="10" y="108" width="240" height="46" fill="#3894B0"/>
+              <rect class="lm-layer" data-layer="3" x="10" y="154" width="240" height="46" fill="#2E6F8E"/>
+              <rect class="lm-layer" data-layer="4" x="10" y="200" width="240" height="52" fill="#6B4B3A"/>
+              <rect class="lm-layer" data-layer="5" x="10" y="252" width="240" height="60" rx="10" fill="#E2A76F"/>
+              <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#0B0E14">
+                <text x="24" y="39">Aplicaciones</text>
+                <text x="24" y="90">Interfaz del sistema</text>
+                <text x="24" y="136">Servicios del SO</text>
+                <text x="24" y="182">Kernel</text>
+                <text x="24" y="231" fill="#E9DFD6">Controladores</text>
+                <text x="24" y="287">Hardware</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. RELACIÓN ENTRE NIVELES ============ -->
+    <section class="section" id="relacion">
+      <div class="section-inner reveal">
+        <span class="tag-label"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Comunicación</span>
+        <h2>¿Cómo se relacionan los niveles?</h2>
+        <p class="section-lead">Ningún nivel se salta a otro: cada solicitud viaja hacia abajo, capa por capa, hasta llegar al hardware.</p>
+
+        <button class="sim-btn" id="simBtn1" type="button">
+          <i class="fa-solid fa-play" aria-hidden="true"></i> Simular una solicitud
+        </button>
+        <p class="flow-status" id="flowStatus1" aria-live="polite">&nbsp;</p>
+
+        <div class="flow" role="list" id="flowRelacion">
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Aplicación</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-gears" aria-hidden="true"></i><span>Servicios del SO</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node flow-node--accent" role="listitem"><i class="fa-solid fa-microchip" aria-hidden="true"></i><span>Kernel</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i><span>Hardware</span></div>
+        </div>
+        <p class="flow-caption">Las aplicaciones piden recursos mediante los servicios del sistema; el kernel valida y coordina esa petición, y solo entonces se comunica con el hardware.</p>
+      </div>
+    </section>
+
+    <!-- ============ 5. VENTAJAS ============ -->
+    <section class="section section--dark" id="ventajas">
+      <div class="section-inner reveal">
+        <span class="tag-label"><i class="fa-solid fa-star" aria-hidden="true"></i> Beneficios</span>
+        <h2>Ventajas del diseño por niveles</h2>
+        <p class="section-lead">Da clic en una tarjeta para ver un ejemplo concreto de cada ventaja.</p>
+        <div class="cards-grid">
+          <article class="mini-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>
+                <h3>Modularidad</h3>
+                <p>Cada nivel es una pieza independiente que puede diseñarse por separado.</p>
+                <span class="flip-hint">Toca para ver un ejemplo →</span>
+              </div>
+              <div class="card-face card-back">
+                <i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>
+                <p>Ejemplo: se puede rediseñar la interfaz gráfica de un sistema operativo sin tocar el kernel ni los controladores.</p>
+              </div>
+            </div>
+          </article>
+          <article class="mini-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+                <h3>Facilidad de mantenimiento</h3>
+                <p>Actualizar una capa no obliga a rediseñar todo el sistema.</p>
+                <span class="flip-hint">Toca para ver un ejemplo →</span>
+              </div>
+              <div class="card-face card-back">
+                <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+                <p>Ejemplo: al lanzar un nuevo modelo de impresora, basta con instalar un nuevo controlador, sin modificar el kernel.</p>
+              </div>
+            </div>
+          </article>
+          <article class="mini-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+                <h3>Abstracción</h3>
+                <p>Cada nivel oculta los detalles internos del nivel inferior.</p>
+                <span class="flip-hint">Toca para ver un ejemplo →</span>
+              </div>
+              <div class="card-face card-back">
+                <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+                <p>Ejemplo: al guardar un archivo, la aplicación no necesita saber si el disco es SSD, HDD o una memoria USB.</p>
+              </div>
+            </div>
+          </article>
+          <article class="mini-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <h3>Seguridad</h3>
+                <p>Se pueden restringir permisos según el nivel de acceso.</p>
+                <span class="flip-hint">Toca para ver un ejemplo →</span>
+              </div>
+              <div class="card-face card-back">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <p>Ejemplo: una aplicación normal no puede acceder directamente a la memoria de otro programa; solo el kernel lo autoriza.</p>
+              </div>
+            </div>
+          </article>
+          <article class="mini-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="card-inner">
+              <div class="card-face card-front">
+                <i class="fa-solid fa-bug" aria-hidden="true"></i>
+                <h3>Detección de errores</h3>
+                <p>Un fallo puede aislarse en la capa donde ocurre.</p>
+                <span class="flip-hint">Toca para ver un ejemplo →</span>
+              </div>
+              <div class="card-face card-back">
+                <i class="fa-solid fa-bug" aria-hidden="true"></i>
+                <p>Ejemplo: si una aplicación falla, el sistema operativo puede cerrarla sin que el resto del equipo se apague.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. EJEMPLO PRÁCTICO ============ -->
+    <section class="section" id="ejemplo">
+      <div class="section-inner reveal">
+        <span class="tag-label"><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Caso real</span>
+        <h2>Ejemplo práctico</h2>
+        <p class="section-lead">Cuando alguien abre un archivo desde un editor de texto, la petición atraviesa todos los estratos antes de llegar al disco.</p>
+
+        <button class="sim-btn" id="simBtn2" type="button">
+          <i class="fa-solid fa-play" aria-hidden="true"></i> Reproducir el recorrido
+        </button>
+        <p class="flow-status" id="flowStatus2" aria-live="polite">&nbsp;</p>
+
+        <div class="flow flow--example" role="list" id="flowEjemplo">
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-person" aria-hidden="true"></i><span>Usuario</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span>Aplicación</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-desktop" aria-hidden="true"></i><span>Sistema Operativo</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node flow-node--accent" role="listitem"><i class="fa-solid fa-microchip" aria-hidden="true"></i><span>Kernel</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-satellite-dish" aria-hidden="true"></i><span>Controlador</span></div>
+          <i class="fa-solid fa-arrow-right-long flow-arrow" aria-hidden="true"></i>
+          <div class="flow-node" role="listitem"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i><span>Hardware</span></div>
+        </div>
+        <p class="flow-caption">El editor solicita el archivo mediante una llamada al sistema; el kernel localiza el controlador de disco correcto y este traduce la orden en señales eléctricas que el disco puede ejecutar.</p>
+      </div>
+    </section>
+
+    <!-- ============ 7. CONCLUSIÓN ============ -->
+    <section class="section section--conclusion" id="conclusion">
+      <div class="section-inner reveal">
+        <span class="tag-label"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Conclusión</span>
+        <h2>Por qué importa esta estructura</h2>
+        <p class="conclusion-text">La estructura por niveles convierte un sistema operativo, que en realidad es enormemente complejo, en un conjunto de capas manejables. Esta separación facilita el diseño, permite que distintos equipos trabajen en paralelo, simplifica el mantenimiento y hace posible que un mismo kernel funcione con hardware muy distinto simplemente cambiando los controladores.</p>
+      </div>
+    </section>
+
+    <!-- ============ 8. FUENTES ============ -->
+    <!--
+    <section class="section section--sources" id="fuentes">
+      <div class="section-inner reveal">
+        <span class="tag-label"><i class="fa-solid fa-book" aria-hidden="true"></i> Fuentes</span>
+        <h2>Referencias</h2>
+        <ul class="sources-list">
+          <li>Silberschatz, A., Galvin, P. B., &amp; Gagne, G. (2018). <em>Operating System Concepts</em> (10.ª ed.). Wiley.</li>
+          <li>Tanenbaum, A. S., &amp; Bos, H. (2015). <em>Modern Operating Systems</em> (4.ª ed.). Pearson.</li>
+        </ul>
+      </div>
+    </section> -->
+  </main>
+
+  <footer class="site-footer">
+    <p>Tarea de Sistemas Operativos — Niveles o Estratos de Diseño — ISIC 2026.</p>
+  </footer>
+
+  <script>
+/* =========================================================
+   NIVELES O ESTRATOS DE DISEÑO — INTERACTIVIDAD
+   1) Revelado de secciones al hacer scroll (IntersectionObserver)
+   2) Barra de progreso de lectura
+   3) Panel informativo al seleccionar un estrato
+   ========================================================= */
+
+(function () {
+  "use strict";
+
+  /* ---------- 1. Revelado de secciones al hacer scroll ---------- */
+  const revealEls = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    revealEls.forEach((el) => observer.observe(el));
+  } else {
+    // Sin soporte: mostrar todo directamente
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  }
+
+  /* ---------- 2. Barra de progreso de lectura ---------- */
+  const progressFill = document.getElementById("progressFill");
+
+  function updateProgress() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const percent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    if (progressFill) progressFill.style.width = percent + "%";
+  }
+
+  window.addEventListener("scroll", updateProgress, { passive: true });
+  updateProgress();
+
+  /* ---------- 3. Panel informativo de cada estrato ---------- */
+  const layerInfo = [
+    {
+      title: "01 · Usuario / Aplicaciones",
+      text: "Es el nivel más externo. Incluye los programas con los que la persona interactúa directamente, como editores de texto, navegadores o videojuegos."
+    },
+    {
+      title: "02 · Interfaz del sistema",
+      text: "Traduce las acciones del usuario (clics, comandos, gestos) en solicitudes que el sistema operativo puede interpretar, ya sea mediante una interfaz gráfica o una línea de comandos."
+    },
+    {
+      title: "03 · Servicios del sistema operativo",
+      text: "Conjunto de funciones y llamadas al sistema (system calls) que las aplicaciones utilizan para pedir recursos, sin necesidad de conocer cómo funciona el hardware por dentro."
+    },
+    {
+      title: "04 · Kernel",
+      text: "Es el núcleo del sistema operativo. Administra procesos, memoria, seguridad y la comunicación entre el software y el hardware. Es el nivel con mayor privilegio de ejecución."
+    },
+    {
+      title: "05 · Controladores de dispositivos",
+      text: "Programas especializados (drivers) que traducen las instrucciones del kernel en comandos específicos que cada componente físico puede ejecutar."
+    },
+    {
+      title: "06 · Hardware",
+      text: "El nivel más profundo: los componentes físicos reales, como el procesador, la memoria RAM, el disco de almacenamiento y las tarjetas de red."
+    }
+  ];
+
+  const strata = document.querySelectorAll(".stratum");
+  const panelTitle = document.getElementById("layerPanelTitle");
+  const panelText = document.getElementById("layerPanelText");
+  const modeBadge = document.getElementById("modeBadge");
+  const mapLayers = document.querySelectorAll(".lm-layer");
+
+  strata.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const index = Number(btn.getAttribute("data-layer"));
+      const info = layerInfo[index];
+      if (!info) return;
+
+      strata.forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+
+      if (panelTitle) panelTitle.textContent = info.title;
+      if (panelText) panelText.textContent = info.text;
+
+      // Resalta la capa correspondiente en el diagrama lateral
+      mapLayers.forEach((rect) => {
+        rect.classList.toggle("lm-active", Number(rect.getAttribute("data-layer")) === index);
+      });
+
+      // Actualiza el indicador de modo de ejecución (0-2 usuario, 3-5 kernel/privilegiado)
+      if (modeBadge) {
+        const esPrivilegiado = index >= 3;
+        modeBadge.classList.toggle("mode-kernel", esPrivilegiado);
+        modeBadge.classList.toggle("mode-user", !esPrivilegiado);
+        modeBadge.innerHTML = esPrivilegiado
+          ? '<i class="fa-solid fa-lock"></i> Modo: Kernel (privilegiado)'
+          : '<i class="fa-solid fa-unlock"></i> Modo: Usuario';
+      }
+    });
+  });
+
+  /* ---------- 4. Tarjetas de ventajas: voltear al hacer clic o Enter ---------- */
+  const flipCards = document.querySelectorAll(".mini-card");
+  flipCards.forEach((card) => {
+    const toggle = () => {
+      const flipped = card.classList.toggle("is-flipped");
+      card.setAttribute("aria-pressed", flipped ? "true" : "false");
+    };
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  /* ---------- 5. Simulación animada de flujo (pulso viajando por los nodos) ---------- */
+  function simulateFlow(flowSelector, statusId, buttonId, messages) {
+    const container = document.querySelector(flowSelector);
+    const statusEl = document.getElementById(statusId);
+    const button = document.getElementById(buttonId);
+    if (!container || !button) return;
+
+    const nodes = Array.from(container.querySelectorAll(".flow-node"));
+    const arrows = Array.from(container.querySelectorAll(".flow-arrow"));
+    const stepDelay = 2250;
+
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      nodes.forEach((n) => n.classList.remove("pulse-active"));
+      arrows.forEach((a) => a.classList.remove("pulse-active"));
+
+      nodes.forEach((node, i) => {
+        setTimeout(() => {
+          nodes.forEach((n) => n.classList.remove("pulse-active"));
+          node.classList.add("pulse-active");
+          if (i > 0 && arrows[i - 1]) arrows[i - 1].classList.add("pulse-active");
+          if (statusEl) statusEl.textContent = messages[i] || "";
+
+          if (i === nodes.length - 1) {
+            setTimeout(() => {
+              node.classList.remove("pulse-active");
+              button.disabled = false;
+              if (statusEl) statusEl.textContent = "Recorrido completado ✓";
+            }, stepDelay);
+          }
+        }, i * stepDelay);
+      });
+    });
+  }
+
+  simulateFlow("#flowRelacion", "flowStatus1", "simBtn1", [
+    "La aplicación genera una petición…",
+    "Se envía a los servicios del sistema operativo…",
+    "El kernel valida y coordina la solicitud…",
+    "La instrucción llega al hardware."
+  ]);
+
+  simulateFlow("#flowEjemplo", "flowStatus2", "simBtn2", [
+    "El usuario da doble clic en un archivo…",
+    "La aplicación pide abrir ese archivo…",
+    "El sistema operativo recibe la solicitud…",
+    "El kernel localiza el controlador correcto…",
+    "El controlador traduce la orden…",
+    "El disco entrega los datos del archivo."
+  ]);
+})();
+  </script>
+</body>
+</html>
